@@ -5,42 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center;user-select:none}
-#score{font-size:48px;margin-top:30px}
-#coin{width:220px;height:220px;border-radius:50%;background:radial-gradient(#ffd54a,#e69500);margin:30px auto;display:flex;align-items:center;justify-content:center;font-size:80px;transition:transform .05s}
-#coin:active{transform:scale(.93)}
-#bar{width:80%;height:14px;background:#333;border-radius:7px;margin:10px auto}
-#fill{height:100%;background:#4caf50;border-radius:7px;width:100%}
-button{display:block;width:80%;margin:10px auto;padding:14px;font-size:18px;border:0;border-radius:10px;background:#2a7de1;color:#fff}
-.stars{background:#8e44ad}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:#fff;font-family:Arial,sans-serif;text-align:center;user-select:none;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a2a05 0%,#150e02 55%,#0a0701 100%)}
+#top{padding-top:22px;font-size:14px;color:#c9a64b;letter-spacing:2px}
+#score{font-size:56px;font-weight:bold;color:#ffd54a;text-shadow:0 0 20px rgba(255,200,50,.6);margin-top:4px}
+#lvl{font-size:14px;color:#e6c46a;margin-top:2px}
+#wrap{position:relative;width:250px;height:250px;margin:26px auto}
+#coin{width:250px;height:250px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0 0%,#ffd54a 35%,#e69500 75%,#b36b00 100%);box-shadow:0 0 50px rgba(255,190,40,.55),inset 0 -10px 25px rgba(120,60,0,.5),inset 0 10px 20px rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:96px;color:#a35e00;font-weight:bold;transition:transform .06s}
+#coin span{border:6px solid #b8740a;border-radius:50%;width:170px;height:170px;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 rgba(255,255,255,.5)}
+#coin:active{transform:scale(.94)}
+.pop{position:absolute;font-size:30px;font-weight:bold;color:#fff3b0;text-shadow:0 0 10px #e69500;pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-120px)}}
+#bar{width:80%;height:16px;background:#2a2008;border-radius:8px;margin:0 auto;border:1px solid #5a4510;overflow:hidden}
+#fill{height:100%;background:linear-gradient(90deg,#ffb300,#ffe082);width:100%;transition:width .2s}
+#en{font-size:14px;color:#c9a64b;margin:8px 0 18px}
+button{display:block;width:84%;margin:10px auto;padding:15px;font-size:17px;font-weight:bold;border:0;border-radius:14px;color:#fff}
+#up{background:linear-gradient(180deg,#ffb300,#e07b00);color:#2a1a00}
+#st{background:linear-gradient(180deg,#9b59d6,#6c2fb0)}
 </style>
 </head>
 <body>
+<div id="top">OLTIN TANGA</div>
 <div id="score">0</div>
-<div id="coin">🪙</div>
+<div id="lvl"></div>
+<div id="wrap"><div id="coin"><span>$</span></div></div>
 <div id="bar"><div id="fill"></div></div>
 <div id="en"></div>
-<button onclick="upgrade()">Yaxshilash: <span id="cost"></span> ball</button>
-<button class="stars" onclick="buyEnergy()">⭐ 10 Stars: energiyani to'ldirish</button>
+<button id="up" onclick="upgrade()">Kuchaytirish: <span id="cost"></span> ball</button>
+<button id="st" onclick="buyEnergy()">10 Stars: energiyani to'ldirish</button>
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
 let s=JSON.parse(localStorage.getItem('g')||'{"score":0,"power":1,"energy":500,"max":500}');
 function save(){localStorage.setItem('g',JSON.stringify(s))}
 function draw(){
  document.getElementById('score').textContent=s.score;
+ document.getElementById('lvl').textContent='Daraja '+s.power+'  |  Har bosish +'+s.power;
  document.getElementById('fill').style.width=(s.energy/s.max*100)+'%';
- document.getElementById('en').textContent=Math.floor(s.energy)+' / '+s.max;
+ document.getElementById('en').textContent='Energiya '+Math.floor(s.energy)+' / '+s.max;
  document.getElementById('cost').textContent=s.power*50;
 }
-document.getElementById('coin').addEventListener('click',()=>{
- if(s.energy>=s.power){s.energy-=s.power;s.score+=s.power;tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');save();draw();}
+document.getElementById('coin').addEventListener('click',(e)=>{
+ if(s.energy>=s.power){
+  s.energy-=s.power;s.score+=s.power;
+  const p=document.createElement('div');p.className='pop';p.textContent='+'+s.power;
+  const r=document.getElementById('wrap').getBoundingClientRect();
+  p.style.left=(e.clientX-r.left-10)+'px';p.style.top=(e.clientY-r.top-20)+'px';
+  document.getElementById('wrap').appendChild(p);setTimeout(()=>p.remove(),900);
+  if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');
+  save();draw();
+ }
 });
 function upgrade(){
  const c=s.power*50;
  if(s.score>=c){s.score-=c;s.power+=1;save();draw();}else{tg.showAlert('Ball yetmaydi');}
 }
 function buyEnergy(){
- // Server ulangandan keyin shu yerga invoice havolasi qo'yiladi
  const link=window.INVOICE_LINK;
  if(!link){tg.showAlert('To\'lov tez orada ulanadi');return;}
  tg.openInvoice(link,(st)=>{if(st==='paid'){s.energy=s.max;save();draw();}});
