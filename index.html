@@ -7,6 +7,8 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;color:#fff;font-family:Arial,sans-serif;text-align:center;user-select:none;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3a2a05 0%,#150e02 55%,#0a0701 100%)}
+.page{display:none;padding-bottom:90px;height:100vh;overflow-y:auto}
+.page.on{display:block}
 #top{padding-top:22px;font-size:14px;color:#c9a64b;letter-spacing:2px}
 #score{font-size:56px;font-weight:bold;color:#ffd54a;text-shadow:0 0 20px rgba(255,200,50,.6);margin-top:4px}
 #lvl{font-size:14px;color:#e6c46a;margin-top:2px}
@@ -17,26 +19,67 @@ body{margin:0;min-height:100vh;color:#fff;font-family:Arial,sans-serif;text-alig
 .pop{position:absolute;font-size:30px;font-weight:bold;color:#fff3b0;text-shadow:0 0 10px #e69500;pointer-events:none;animation:up .9s ease-out forwards}
 @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-120px)}}
 #bar{width:80%;height:16px;background:#2a2008;border-radius:8px;margin:0 auto;border:1px solid #5a4510;overflow:hidden}
-#fill{height:100%;background:linear-gradient(90deg,#ffb300,#ffe082);width:100%;transition:width .2s}
+#fill{height:100%;background:linear-gradient(90deg,#ffb300,#e07b00);background:linear-gradient(90deg,#ffb300,#ffe082);width:100%;transition:width .2s}
 #en{font-size:14px;color:#c9a64b;margin:8px 0 18px}
 button{display:block;width:84%;margin:10px auto;padding:15px;font-size:17px;font-weight:bold;border:0;border-radius:14px;color:#fff}
-#up{background:linear-gradient(180deg,#ffb300,#e07b00);color:#2a1a00}
-#st{background:linear-gradient(180deg,#9b59d6,#6c2fb0)}
+.gold{background:linear-gradient(180deg,#ffb300,#e07b00);color:#2a1a00}
+.purple{background:linear-gradient(180deg,#9b59d6,#6c2fb0)}
+h2{color:#ffd54a;margin:26px 0 14px}
+.card{width:88%;margin:10px auto;padding:16px;border-radius:14px;background:#24190a;border:1px solid #5a4510;text-align:left}
+.card b{color:#ffd54a}
+.card small{color:#c9a64b}
+.card button{width:100%;margin:12px 0 0;padding:12px;font-size:15px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#120b02;border-top:1px solid #5a4510}
+#nav div{flex:1;padding:14px 0;font-size:13px;color:#a98c43}
+#nav div.on{color:#ffd54a;font-weight:bold}
 </style>
 </head>
 <body>
-<div id="top">OLTIN TANGA</div>
-<div id="score">0</div>
-<div id="lvl"></div>
-<div id="wrap"><div id="coin"><span>$</span></div></div>
-<div id="bar"><div id="fill"></div></div>
-<div id="en"></div>
-<button id="up" onclick="upgrade()">Kuchaytirish: <span id="cost"></span> ball</button>
-<button id="st" onclick="buyEnergy()">10 Stars: energiyani to'ldirish</button>
+
+<div id="p0" class="page on">
+ <div id="top">OLTIN TANGA</div>
+ <div id="score">0</div>
+ <div id="lvl"></div>
+ <div id="wrap"><div id="coin"><span>$</span></div></div>
+ <div id="bar"><div id="fill"></div></div>
+ <div id="en"></div>
+ <button class="gold" onclick="upgrade()">Kuchaytirish: <span id="cost"></span> ball</button>
+ <button class="purple" onclick="buyEnergy()">10 Stars: energiyani to'ldirish</button>
+</div>
+
+<div id="p1" class="page">
+ <h2>Vazifalar</h2>
+ <div class="card"><b>Kanalga obuna bo'ling</b><br><small>Oltin Tanga rasmiy kanali. Mukofot: 500 ball</small>
+  <button class="gold" onclick="openChannel()">Kanalni ochish</button>
+  <button class="purple" onclick="checkTask()">Tekshirish</button></div>
+</div>
+
+<div id="p2" class="page">
+ <h2>Do'kon</h2>
+ <div class="card"><b>Tez orada</b><br><small>Stars bilan sovg'alar va yaxshilanishlar shu yerda bo'ladi.</small></div>
+</div>
+
+<div id="p3" class="page">
+ <h2>Do'stlar</h2>
+ <div class="card"><b>Tez orada</b><br><small>Do'stingizni taklif qiling va bonus oling.</small></div>
+</div>
+
+<div id="nav">
+ <div class="on" onclick="go(0)">O'yin</div>
+ <div onclick="go(1)">Vazifalar</div>
+ <div onclick="go(2)">Do'kon</div>
+ <div onclick="go(3)">Do'stlar</div>
+</div>
+
 <script>
 const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+const CHANNEL='https://t.me/oltintanga2026_uz';
 let s=JSON.parse(localStorage.getItem('g')||'{"score":0,"power":1,"energy":500,"max":500}');
 function save(){localStorage.setItem('g',JSON.stringify(s))}
+function go(i){
+ document.querySelectorAll('.page').forEach((p,k)=>p.classList.toggle('on',k===i));
+ document.querySelectorAll('#nav div').forEach((d,k)=>d.classList.toggle('on',k===i));
+}
 function draw(){
  document.getElementById('score').textContent=s.score;
  document.getElementById('lvl').textContent='Daraja '+s.power+'  |  Har bosish +'+s.power;
@@ -64,6 +107,8 @@ function buyEnergy(){
  if(!link){tg.showAlert('To\'lov tez orada ulanadi');return;}
  tg.openInvoice(link,(st)=>{if(st==='paid'){s.energy=s.max;save();draw();}});
 }
+function openChannel(){tg.openTelegramLink(CHANNEL);}
+function checkTask(){tg.showAlert('Obunani tekshirish serverda ulanadi. Mukofot keyin beriladi.');}
 setInterval(()=>{if(s.energy<s.max){s.energy=Math.min(s.max,s.energy+1);save();draw();}},1000);
 draw();
 </script>
