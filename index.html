@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center;user-select:none}
+#score{font-size:48px;margin-top:30px}
+#coin{width:220px;height:220px;border-radius:50%;background:radial-gradient(#ffd54a,#e69500);margin:30px auto;display:flex;align-items:center;justify-content:center;font-size:80px;transition:transform .05s}
+#coin:active{transform:scale(.93)}
+#bar{width:80%;height:14px;background:#333;border-radius:7px;margin:10px auto}
+#fill{height:100%;background:#4caf50;border-radius:7px;width:100%}
+button{display:block;width:80%;margin:10px auto;padding:14px;font-size:18px;border:0;border-radius:10px;background:#2a7de1;color:#fff}
+.stars{background:#8e44ad}
+</style>
+</head>
+<body>
+<div id="score">0</div>
+<div id="coin">🪙</div>
+<div id="bar"><div id="fill"></div></div>
+<div id="en"></div>
+<button onclick="upgrade()">Yaxshilash: <span id="cost"></span> ball</button>
+<button class="stars" onclick="buyEnergy()">⭐ 10 Stars: energiyani to'ldirish</button>
+<script>
+const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+let s=JSON.parse(localStorage.getItem('g')||'{"score":0,"power":1,"energy":500,"max":500}');
+function save(){localStorage.setItem('g',JSON.stringify(s))}
+function draw(){
+ document.getElementById('score').textContent=s.score;
+ document.getElementById('fill').style.width=(s.energy/s.max*100)+'%';
+ document.getElementById('en').textContent=Math.floor(s.energy)+' / '+s.max;
+ document.getElementById('cost').textContent=s.power*50;
+}
+document.getElementById('coin').addEventListener('click',()=>{
+ if(s.energy>=s.power){s.energy-=s.power;s.score+=s.power;tg.HapticFeedback&&tg.HapticFeedback.impactOccurred('light');save();draw();}
+});
+function upgrade(){
+ const c=s.power*50;
+ if(s.score>=c){s.score-=c;s.power+=1;save();draw();}else{tg.showAlert('Ball yetmaydi');}
+}
+function buyEnergy(){
+ // Server ulangandan keyin shu yerga invoice havolasi qo'yiladi
+ const link=window.INVOICE_LINK;
+ if(!link){tg.showAlert('To\'lov tez orada ulanadi');return;}
+ tg.openInvoice(link,(st)=>{if(st==='paid'){s.energy=s.max;save();draw();}});
+}
+setInterval(()=>{if(s.energy<s.max){s.energy=Math.min(s.max,s.energy+1);save();draw();}},1000);
+draw();
+</script>
+</body>
+</html>
